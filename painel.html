@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel — AppLogin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Logotipo no canto superior esquerdo -->
+  <div class="logo-top-left">Logo</div>
+
+  <main class="cartao">
+    <h1>Bem-vindo(a)!</h1>
+    <p class="subtitulo">Você entrou na área protegida com sucesso.</p>
+
+    <div class="painel-info">
+      Logado como:<br><strong id="emailUsuario">carregando...</strong>
+    </div>
+
+    <button class="botao" id="btnSair">Sair da Conta</button>
+  </main>
+
+  <!-- Lógica que verifica o login no Firebase -->
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+
+    // onAuthStateChanged verifica se o Firebase reconhece que alguém logou
+    onAuthStateChanged(auth, (usuario) => {
+      if (usuario) {
+        // Se a pessoa estiver logada, mostra o e-mail dela na tela
+        document.getElementById("emailUsuario").textContent = usuario.email;
+      } else {
+        // Se tentar acessar o painel sem logar, é mandado de volta pro login
+        window.location.href = "index.html";
+      }
+    });
+
+    // Função do botão de Sair
+    document.getElementById("btnSair").addEventListener("click", async () => {
+      await signOut(auth); // Desloga do Firebase
+      window.location.href = "index.html"; // Volta pro login
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — AppLogin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Logotipo isolado no canto superior esquerdo -->
+  <div class="logo-top-left">Logo</div>
+
+  <main class="cartao">
+    <!-- Botão de fechar (X) -->
+    <button class="close-btn">&times;</button>
+
+    <h1>Login</h1>
+
+    <div id="mensagem" class="mensagem"></div>
+
+    <form id="formLogin">
+      <div class="campo">
+        <!-- Ícone de e-mail (usando símbolo para não precisar instalar bibliotecas extras) -->
+        <span class="input-icon">✉</span>
+        <input type="email" id="email" placeholder="Email" autocomplete="email" required>
+      </div>
+
+      <div class="campo">
+        <!-- Ícone de cadeado -->
+        <span class="input-icon">🔒</span>
+        <input type="password" id="senha" placeholder="Password" autocomplete="current-password" required>
+      </div>
+
+      <!-- Novas opções: Lembrar-me e Esqueci a senha -->
+      <div class="form-options">
+        <label>
+          <input type="checkbox" id="lembrar"> Remember me
+        </label>
+        <a href="#" class="forgot-link">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="botao" id="btnEntrar">Login</button>
+    </form>
+
+    <p class="rodape-link">
+      Não tem uma conta? <a href="cadastro.html">Cadastra-se</a>
+    </p>
+  </main>
+
+  <!-- Lógica do Firebase continua funcionando perfeitamente -->
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+    import { traduzirErro } from "./mensagens.js";
+
+    const form     = document.getElementById("formLogin");
+    const btn      = document.getElementById("btnEntrar");
+    const caixaMsg = document.getElementById("mensagem");
+
+    function mostrar(texto, tipo) {
+      caixaMsg.textContent = texto;
+      caixaMsg.className = "mensagem " + tipo;
+    }
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value;
+
+      btn.disabled = true;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+        window.location.href = "painel.html";
+      } catch (erro) {
+        mostrar(traduzirErro(erro.code), "erro");
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
